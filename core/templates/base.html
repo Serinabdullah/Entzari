@@ -1,0 +1,52 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}إنتظاري{% endblock %} | إنتظاري</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/css/main.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+  <header class="topbar">
+    <label for="nav-toggle" class="nav-button" aria-label="القائمة">☰</label>
+    <span class="brand">إنتظاري</span>
+    <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-light">تسجيل الخروج</button>
+    </form>
+  </header>
+  {% if current_school.is_dummy %}<div class="dummy-banner">بيئة تجريبية — جميع البيانات المعروضة وهمية</div>{% endif %}
+  <div class="layout">
+    <nav class="sidebar">
+      {% with ns=request.resolver_match.namespace url=request.resolver_match.url_name %}
+      <a href="{% url 'core:dashboard' %}" class="{% if url == 'dashboard' %}active{% endif %}">لوحة التحكم</a>
+      {% if current_school %}
+      <a href="{% url 'timetable:mine' %}" class="{% if url == 'mine' %}active{% endif %}">جدولي</a>
+      {% endif %}
+      {% if "school_admin" in roles or "leadership" in roles %}
+      <a href="{% url 'staff:list' %}" class="{% if ns == 'staff' and url != 'ranks' %}active{% endif %}">المنسوبون</a>
+      <a href="{% url 'timetable:index' %}" class="{% if ns == 'timetable' and url != 'mine' and url != 'loads' %}active{% endif %}">الجدول الدراسي</a>
+      <a href="{% url 'timetable:loads' %}" class="{% if url == 'loads' %}active{% endif %}">النصاب</a>
+      <a href="{% url 'imports:upload' %}" class="{% if ns == 'imports' %}active{% endif %}">الاستيراد</a>
+      {% endif %}
+      {% if "leadership" in roles %}
+      <a href="{% url 'staff:ranks' %}" class="{% if url == 'ranks' %}active{% endif %}">الرتب التعليمية</a>
+      {% endif %}
+      {% endwith %}
+    </nav>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+{% else %}
+  <main class="auth-page">
+    {% block auth_content %}{% endblock %}
+  </main>
+{% endif %}
+</body>
+</html>

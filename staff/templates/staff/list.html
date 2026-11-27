@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}المنسوبون{% endblock %}
+{% block content %}
+<h1>المنسوبون</h1>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>الرقم الوظيفي</th><th>الاسم</th><th>المسمى الوظيفي</th><th>الدور</th><th>الرتبة التعليمية</th><th>النصاب الرسمي</th><th>بعد التخفيض</th><th>الحصص الفعلية</th><th>الحالة</th></tr>
+    </thead>
+    <tbody>
+      {% for m in members %}
+      <tr>
+        <td>{{ m.staff_number }}</td>
+        <td><a href="{% url 'staff:detail' m.pk %}">{{ m.full_name }}</a></td>
+        <td>{{ m.job_title|default:"—" }}</td>
+        <td>{% for r in m.roles.all %}{{ r.name }}{% if not forloop.last %}، {% endif %}{% empty %}—{% endfor %}</td>
+        <td>{{ m.educational_rank|default:"—" }}</td>
+        <td>{{ m.official_load|default_if_none:"—" }}</td>
+        {% with reduced=m.compare_load %}
+        <td>{{ reduced|default_if_none:"—" }}</td>
+        <td>{{ m.period_count }}{% if reduced is not None and m.period_count > reduced %} <span class="badge status-invalid" title="زيادة عن النصاب الرسمي">⚠ زيادة</span>{% endif %}</td>
+        {% endwith %}
+        <td>{% if m.is_active %}<span class="badge badge-on">نشط</span>{% else %}<span class="badge badge-off">غير نشط</span>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="9" class="muted">لا يوجد منسوبون.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

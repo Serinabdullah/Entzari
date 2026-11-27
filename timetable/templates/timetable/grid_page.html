@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="card summary">
+  <span class="muted">عدد الحصص الفعلية في الجدول:</span> <strong class="stat-inline">{{ period_count }}</strong>
+  {% if member %}
+    <span class="muted">— النصاب الرسمي:</span> <strong>{{ member.official_load|default_if_none:"—" }}</strong>
+    <span class="muted">({{ member.educational_rank|default:"الرتبة غير محددة" }})</span>
+    {% if member.reduction_periods %}<span class="muted">— بعد التخفيض:</span> <strong>{{ member.compare_load }}</strong>{% endif %}
+  {% endif %}
+</div>
+{% include "timetable/_grid.html" %}
+{% endblock %}

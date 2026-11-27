@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}لوحة التحكم{% endblock %}
+{% block content %}
+<h1>لوحة التحكم</h1>
+{% if not school %}
+  <div class="card notice">حسابك غير مرتبط بمدرسة، لذلك لا تظهر لك بيانات تشغيلية.</div>
+{% else %}
+  <p class="muted">{{ school.name }} — مرحبًا {{ user.staff_profile.full_name }}</p>
+
+  {# ---- Personal (all roles) ---- #}
+  <div class="two-col">
+    <section class="card">
+      <div class="muted">حصصي الفعلية في الجدول</div>
+      <div class="stat">{{ my_count }}</div>
+      <div class="muted">النصاب الرسمي: {{ user.staff_profile.official_load|default_if_none:"—" }}
+        ({{ user.staff_profile.educational_rank|default:"الرتبة غير محددة" }})
+        {% if user.staff_profile.reduction_periods %}— بعد التخفيض: {{ user.staff_profile.compare_load }}{% endif %}</div>
+      <a href="{% url 'timetable:mine' %}">عرض جدولي الأسبوعي</a>
+    </section>
+    <section class="card">
+      <h2>حصص اليوم{% if today_name %} ({{ today_name }}){% endif %}</h2>
+      {% if not today_name %}
+        <p class="muted">لا يوجد دوام اليوم.</p>
+      {% else %}
+        <ul class="link-list">
+          {% for e in today_lessons %}<li>الحصة {{ e.period }}: {{ e.subject.name }} — {{ e.section }}</li>
+          {% empty %}<li class="muted">لا توجد حصص اليوم.</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+  </div>
+
+  {# ---- School administration ---- #}
+  {% if show_school %}
+  <h2>المدرسة</h2>
+  <div class="cards">
+    <div class="card"><div class="muted">المنسوبون النشطون</div><div class="stat">{{ staff_count }}</div></div>
+    <div class="card"><div class="muted">الشعب</div><div class="stat">{{ section_count }}</div></div>
+    <div class="card"><div class="muted">الحصص في الجدول المعتمد</div><div class="stat">{{ lesson_count }}</div></div>
+    <a class="card card-link" href="{% url 'timetable:loads' %}"><div class="muted">ملاحظات زيادة النصاب</div><div class="stat">{{ excess_count }}</div></a>
+  </div>
+  <div class="two-col">
+    <section class="card">
+      <h2>الجدول المعتمد</h2>
+      <p>{{ version.name|default:"لا يوجد جدول معتمد." }}</p>
+      <a href="{% url 'timetable:index' %}">عرض الجداول</a>
+    </section>
+    <section class="card">
+      <h2>آخر عمليات الاستيراد</h2>
+      <ul class="link-list">
+        {% for b in recent_imports %}
+          <li><a href="{% url 'imports:preview' b.pk %}">{{ b.file_name }}</a> — {{ b.get_status_display }} <span class="muted">({{ b.created_at|date:"Y-m-d H:i" }})</span></li>
+        {% empty %}<li class="muted">لا توجد عمليات استيراد.</li>{% endfor %}
+      </ul>
+      <a href="{% url 'imports:upload' %}">استيراد جدول جديد</a>
+    </section>
+  </div>
+  {% endif %}
+
+  {# ---- Leadership ---- #}
+  {% if show_leadership %}
+  <section class="card">
+    <h2>توزيع الحصص الفعلية على المعلمات</h2>
+    <p class="muted">
+      الأقل: {{ stats.min }} — الأعلى: {{ stats.max }} — المتوسط: {{ stats.avg|floatformat:1 }}
+      <br>هذه أعداد فعلية من الجدول وليست النصاب الرسمي.
+    </p>
+    <div class="table-wrap">
+      <table class="workload">
+        <thead><tr><th>المعلمة</th><th>الحصص</th><th class="bar-col"><span class="visually-hidden">مخطط</span></th></tr></thead>
+        <tbody>
+          {% for t in workload %}
+          <tr title="{{ t.full_name }}: {{ t.period_count }} حصة">
+            <td><a href="{% url 'timetable:teacher' t.pk %}">{{ t.full_name }}</a></td>
+            <td>{{ t.period_count }}</td>
+            <td class="bar-col"><div class="bar" style="inline-size: {% widthratio t.period_count stats.max 100 %}%"></div></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

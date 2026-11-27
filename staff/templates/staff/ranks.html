@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}الرتب التعليمية{% endblock %}
+{% block content %}
+<h1>الرتب التعليمية</h1>
+<p class="muted">تُدخل القيادة الرتبة فقط، ويحسب النظام النصاب الرسمي تلقائيًا (المادة التاسعة). لا يمكن تعديل أرقام النصاب.</p>
+{% for m in messages %}<div class="card msg-{{ m.tags }}">{{ m }}</div>{% endfor %}
+<form method="post" class="card">
+  {% csrf_token %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>الرقم الوظيفي</th><th>المعلمة</th><th>الرتبة التعليمية</th><th>النصاب الرسمي (تلقائي)</th></tr></thead>
+      <tbody>
+      {% for t in teachers %}
+        <tr>
+          <td>{{ t.staff_number }}</td>
+          <td>{{ t.full_name }}</td>
+          <td>
+            <select name="rank_{{ t.pk }}">
+              <option value="">— غير محددة —</option>
+              {% for r in ranks %}<option value="{{ r.code }}" {% if t.educational_rank_id == r.pk %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+            </select>
+          </td>
+          <td>{{ t.official_load|default_if_none:"—" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p><button class="btn" type="submit">حفظ</button></p>
+</form>
+<section class="card">
+  <h2>سجل تغييرات الرتب</h2>
+  <ul class="link-list">
+    {% for h in history %}
+      <li>{{ h.staff.full_name }}: {{ h.old_rank|default:"غير محددة" }} ← {{ h.new_rank|default:"غير محددة" }}
+        <span class="muted">— {{ h.changed_by.full_name }}، {{ h.changed_at|date:"Y-m-d H:i" }}</span></li>
+    {% empty %}<li class="muted">لا توجد تغييرات.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

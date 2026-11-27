@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}الاستيراد{% endblock %}
+{% block content %}
+<h1>استيراد الجدول من Excel</h1>
+<ol class="steps">
+  <li class="current">رفع الملف</li><li>التحقق</li><li>معاينة التغييرات</li><li>الاعتماد</li>
+</ol>
+<div class="two-col">
+  <section class="card">
+    <h2>رفع ملف</h2>
+    {% if error %}<div class="errors">{{ error }}</div>{% endif %}
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="field"><input type="file" name="file" accept=".xlsx" required></div>
+      <button type="submit" class="btn">رفع والتحقق</button>
+    </form>
+    <p class="muted">لن يتغير الجدول المعتمد إلا بعد المعاينة والاعتماد.</p>
+  </section>
+  <section class="card">
+    <h2>صيغة الملف (مؤقتة)</h2>
+    <p>الصف الأول يحتوي العناوين التالية:</p>
+    <p><code>{{ columns|join:" | " }}</code></p>
+    <p><a class="btn" href="{% url 'imports:template' %}">تنزيل الجدول الحالي بهذه الصيغة</a></p>
+    <p class="muted">عدّل الملف المنزّل ثم ارفعه لتجربة المعاينة.</p>
+  </section>
+</div>
+<section class="card">
+  <h2>عمليات الاستيراد السابقة</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>الملف</th><th>رفعه</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+      <tbody>
+        {% for b in batches %}
+        <tr>
+          <td><a href="{% url 'imports:preview' b.pk %}">{{ b.file_name }}</a></td>
+          <td>{{ b.uploaded_by.full_name }}</td>
+          <td>{{ b.created_at|date:"Y-m-d H:i" }}</td>
+          <td><span class="badge status-{{ b.status }}">{{ b.get_status_display }}</span></td>
+        </tr>
+        {% empty %}<tr><td colspan="4" class="muted">لا توجد عمليات سابقة.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

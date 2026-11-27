@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}الجدول الدراسي{% endblock %}
+{% block content %}
+<h1>الجدول الدراسي</h1>
+{% if version %}
+  <p class="muted">الجدول المعتمد: {{ version.name }}</p>
+{% else %}
+  <div class="card notice">لا يوجد جدول معتمد بعد.</div>
+{% endif %}
+<div class="two-col">
+  <section class="card">
+    <h2>جداول المعلمات</h2>
+    <table>
+      <thead><tr><th>الاسم</th><th>الحصص الفعلية</th></tr></thead>
+      <tbody>
+      {% for t in teachers %}
+        <tr><td><a href="{% url 'timetable:teacher' t.pk %}">{{ t.full_name }}</a></td><td>{{ t.period_count }}</td></tr>
+      {% empty %}
+        <tr><td colspan="2" class="muted">لا توجد بيانات.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h2>جداول الشعب</h2>
+    <ul class="link-list">
+      {% for s in sections %}<li><a href="{% url 'timetable:section' s.pk %}">{{ s }}</a></li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

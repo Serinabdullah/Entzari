@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}النصاب الرسمي والفعلي{% endblock %}
+{% block content %}
+<h1>النصاب الرسمي والنصاب الفعلي</h1>
+<p class="muted">
+  النصاب الرسمي مأخوذ من الرتبة التعليمية (المادة التاسعة من لائحة الوظائف التعليمية) ولا يمكن تعديله من المدرسة.
+  النصاب الفعلي محسوب من الجدول المعتمد{% if version %} ({{ version.name }}){% endif %}.
+  الانتظار مفهوم مستقل ولا يظهر هنا.
+</p>
+
+<div class="cards">
+  <div class="card"><div class="muted">معلمات فوق النصاب الرسمي</div><div class="stat">{{ excess_count }}</div></div>
+  <div class="card"><div class="muted">رتبة تعليمية غير محددة</div><div class="stat">{{ no_rank_count }}</div></div>
+  <div class="card"><div class="muted">ملاحظات زيادة النصاب المسجلة</div><div class="stat">{{ findings|length }}</div></div>
+</div>
+
+<section class="card">
+  <h2>المقارنة</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>المعلمة</th><th>الرتبة التعليمية</th><th>النصاب الرسمي</th><th>التخفيض المعتمد</th><th>النصاب بعد التخفيض</th><th>النصاب الفعلي</th><th>الفرق</th><th>الحالة</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a href="{% url 'staff:detail' r.member.pk %}">{{ r.member.full_name }}</a></td>
+          <td>{{ r.member.educational_rank|default:"—" }}</td>
+          <td>{{ r.official|default_if_none:"—" }}</td>
+          <td>{% for red in r.reductions %}<div>{{ red.periods }} — {{ red.source }} (من {{ red.effective_date|date:"Y-m-d" }})</div>{% empty %}—{% endfor %}</td>
+          <td>{{ r.reduced|default_if_none:"—" }}</td>
+          <td>{{ r.actual }}</td>
+          <td>{% if r.difference is not None %}{% if r.difference > 0 %}+{% endif %}{{ r.difference }}{% else %}—{% endif %}</td>
+          <td>
+            {% if r.status == "excess" %}<span class="badge status-invalid">⚠ زيادة عن النصاب</span>
+            {% elif r.status == "within" %}<span class="badge status-applied">ضمن النصاب</span>
+            {% else %}<span class="badge status-cancelled">الرتبة غير محددة</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">المقارنة تتم مع «النصاب بعد التخفيض» = النصاب الرسمي − التخفيضات المعتمدة السارية اليوم.</p>
+</section>
+
+<section class="card">
+  <h2>سجل ملاحظات زيادة النصاب (الجدول المعتمد)</h2>
+  <p class="muted">تُسجَّل الملاحظة تلقائيًا عند اعتماد الجدول. هذا سجل فقط، ولا يتم احتساب أو صرف أي مكافأة.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>المعلمة</th><th>الرتبة وقت التسجيل</th><th>الرسمي</th><th>التخفيض</th><th>بعد التخفيض</th><th>الفعلي</th><th>الزيادة</th><th>تاريخ التسجيل</th></tr></thead>
+      <tbody>
+        {% for f in findings %}
+        <tr><td>{{ f.staff.full_name }}</td><td>{{ f.rank_name }}</td><td>{{ f.official_load }}</td><td>{{ f.reduction_periods }}</td><td>{{ f.reduced_official_load }}</td><td>{{ f.actual_load }}</td><td>+{{ f.excess }}</td><td>{{ f.created_at|date:"Y-m-d H:i" }}</td></tr>
+        {% empty %}<tr><td colspan="8" class="muted">لا توجد ملاحظات.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ member.full_name }}{% endblock %}
+{% block content %}
+<h1>{{ member.full_name }}</h1>
+<div class="card">
+  <dl class="details">
+    <dt>الرقم الوظيفي</dt><dd>{{ member.staff_number }}</dd>
+    <dt>المسمى الوظيفي</dt><dd>{{ member.job_title|default:"—" }}</dd>
+    <dt>الدور</dt><dd>{% for r in member.roles.all %}{{ r.name }}{% if not forloop.last %}، {% endif %}{% empty %}—{% endfor %}</dd>
+    <dt>الرتبة التعليمية</dt><dd>{{ member.educational_rank|default:"غير محددة" }}</dd>
+    <dt>النصاب الرسمي</dt><dd>{{ member.official_load|default_if_none:"—" }}</dd>
+    <dt>النصاب بعد التخفيض</dt><dd>{{ member.compare_load|default_if_none:"—" }}</dd>
+    <dt>النصاب الفعلي (من الجدول)</dt><dd>{{ period_count }}{% if member.compare_load is not None and period_count > member.compare_load %} <span class="badge status-invalid">⚠ زيادة عن النصاب</span>{% endif %}</dd>
+    {% for red in member.load_reductions.all %}{% if red.is_active %}<dt>تخفيض معتمد</dt><dd>{{ red.periods }} حصص — {{ red.source }} (من {{ red.effective_date|date:"Y-m-d" }})</dd>{% endif %}{% endfor %}
+    <dt>الحالة</dt><dd>{% if member.is_active %}نشط{% else %}غير نشط{% endif %}</dd>
+  </dl>
+</div>
+{% if period_count %}<h2>الجدول الأسبوعي</h2>{% include "timetable/_grid.html" %}{% endif %}
+<p><a href="{% url 'staff:list' %}">→ العودة إلى القائمة</a></p>
+{% endblock %}

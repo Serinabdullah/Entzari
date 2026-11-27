@@ -1,0 +1,25 @@
+{# Weekly grid. Needs: grid, periods, mode ("teacher" or "section"). #}
+<div class="table-wrap">
+  <table class="grid">
+    <thead>
+      <tr><th>اليوم</th>{% for p in periods %}<th>الحصة {{ p }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for day_name, cells in grid %}
+      <tr>
+        <th>{{ day_name }}</th>
+        {% for cell in cells %}
+        <td class="{% if cell %}lesson{% else %}free{% endif %}">
+          {% for e in cell %}
+            <div class="lesson-item">
+              <strong>{{ e.subject.name }}</strong>
+              <span>{% if mode == "teacher" %}{{ e.section }}{% else %}{{ e.staff.full_name }}{% endif %}</span>
+            </div>
+          {% endfor %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
